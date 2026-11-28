@@ -85,7 +85,7 @@ export default function Transfers() {
         sub="Send XLM from your account. Strata builds the exact transaction, you approve it in Freighter, and Strata checks the signed copy is byte-for-byte what it built before relaying it."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="rounded-xl border border-line">
           <div className="flex border-b border-line">
             {[

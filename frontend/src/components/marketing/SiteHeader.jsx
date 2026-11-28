@@ -117,7 +117,7 @@ function MobileSheet({ onClose }) {
             </svg>
           </button>
         </div>
-        <nav className="grid gap-0.5 p-3" aria-label="Mobile">
+        <nav className="grid grid-cols-1 gap-0.5 p-3" aria-label="Mobile">
           {NAV.map((n) => (
             <Link
               key={n.label}

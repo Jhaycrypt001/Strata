@@ -39,7 +39,7 @@ function QuickStart() {
   -H "Content-Type: application/json" \\
   -d '{"amount":"25.50","description":"Order 1042","reference":"order_1042"}'`;
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="overflow-hidden rounded-xl bg-night">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
           <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#8ea4c8]">Create an invoice</span>
@@ -312,7 +312,7 @@ function Webhooks() {
         </button>
       }
     >
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <form onSubmit={save} className="rounded-xl border border-line p-5">
           <label className="label" htmlFor="wh-url">Endpoint URL</label>
           <div className="flex gap-2">

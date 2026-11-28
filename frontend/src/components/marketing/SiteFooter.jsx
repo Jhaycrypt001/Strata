@@ -49,7 +49,7 @@ export default function SiteFooter() {
   return (
     <footer className="border-t border-line bg-white text-ink">
       <div className="mx-auto w-full max-w-[1120px] px-5 py-14 sm:px-8 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(4,1fr)]">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.3fr_repeat(4,1fr)]">
           <div className="max-w-xs">
             <Link to="/" aria-label="Home" className="inline-block rounded-md">
               <Logo wordClassName="text-ink" />

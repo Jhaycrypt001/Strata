@@ -40,7 +40,7 @@ export default function Home() {
 
       <ErrorNote error={error} className="mb-5" />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="rounded-xl border border-line p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -74,7 +74,7 @@ export default function Home() {
 
       <Section title="Your overview">
         {data ? (
-          <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             <Kpi label="Net volume" value={<Amount value={data.net_volume} />} sub={`${xlm(data.refunded)} XLM refunded`} />
             <Kpi label="Successful payments" value={<span className="tabular">{data.payments}</span>} sub="Matched to an invoice on-chain" />
             <Kpi
@@ -101,7 +101,7 @@ export default function Home() {
         )}
       </Section>
 
-      <div className="grid gap-x-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Section title="Recent payments" actions={<Link to="/dashboard/payments" className="text-[13px] font-semibold text-brand hover:text-ink">View all</Link>}>
           <RecentPayments rows={data?.recent_payments} />
         </Section>

@@ -214,7 +214,7 @@ function CreateInvoice({ open, onClose }) {
           <label className="label" htmlFor="inv-desc">Description <span className="font-normal text-mute">· shown to the payer</span></label>
           <input id="inv-desc" className="field" maxLength={200} placeholder="Logo design, 2 revisions" value={form.description} onChange={set("description")} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="inv-ref">Your reference <span className="font-normal text-mute">· optional</span></label>
             <input id="inv-ref" className="field" maxLength={100} placeholder="ORDER-1042" value={form.reference} onChange={set("reference")} />

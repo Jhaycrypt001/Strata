@@ -57,7 +57,7 @@ export default function InvoiceDetail() {
         </div>
       </div>
 
-      <div className="grid gap-px border-b border-line sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-px border-b border-line sm:grid-cols-4">
         <Fact label="Received" value={<Amount value={inv.amount_received} />} />
         <Fact
           label={inv.overpaid_by !== "0" ? "Overpaid by" : "Still due"}
@@ -75,10 +75,10 @@ export default function InvoiceDetail() {
         </div>
       )}
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div>
           <Section title="Details">
-            <dl className="grid gap-x-6 gap-y-3 text-[13.5px] sm:grid-cols-[170px_1fr]">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-[13.5px] sm:grid-cols-[170px_1fr]">
               <Dt>Pay to</Dt>
               <dd><Address value={inv.destination} n={8} /></dd>
               <Dt>Memo (text)</Dt>

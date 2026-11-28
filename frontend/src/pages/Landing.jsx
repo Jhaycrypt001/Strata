@@ -99,7 +99,7 @@ function Hero() {
       <SiteHeader variant="overlay" />
 
       <div className="mk-container relative pb-16 pt-28 sm:pt-32 lg:pb-20 lg:pt-[10.5rem]">
-        <div className="grid gap-14 lg:grid-cols-[minmax(0,36rem)_1fr] lg:gap-6">
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,36rem)_1fr] lg:gap-6">
           <div ref={colRef} className="relative lg:self-start">
             <h1 className="mk-h1">Payments infrastructure for the Stellar network</h1>
             <p className="mk-hero-sub mt-6 sm:mt-7">
@@ -275,7 +275,7 @@ function Products() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {PRODUCTS.map(({ Icon, title, body, extra }) => (
             <div key={title} className="pl-4">
               <Icon className="h-8 w-8" />
@@ -294,7 +294,7 @@ function Products() {
 
 function NonCustodial() {
   return (
-    <div className="mt-16 grid items-center gap-8 overflow-hidden rounded-2xl bg-mist p-6 ring-1 ring-line sm:p-8 lg:grid-cols-[1fr_auto] lg:gap-12 lg:p-10">
+    <div className="mt-16 grid grid-cols-1 items-center gap-8 overflow-hidden rounded-2xl bg-mist p-6 ring-1 ring-line sm:p-8 lg:grid-cols-[1fr_auto] lg:gap-12 lg:p-10">
       <div className="flex gap-4">
         <ShieldIcon className="mt-0.5 h-8 w-8 shrink-0" />
         <div>
@@ -427,7 +427,7 @@ function Developers() {
     <section className="mk-skew-pad relative isolate text-white" aria-labelledby="dev-title">
       <div className="mk-skew-band" aria-hidden="true" />
       <div className="mk-container relative">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-14">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-14">
           <div>
             <p className="mk-eyebrow mk-eyebrow-dark">Designed for developers</p>
             <h2 id="dev-title" className="mk-h2 mt-3 text-white">
@@ -450,7 +450,7 @@ function Developers() {
           <CodeWindow tabs={CODE_TABS} className="min-w-0" />
         </div>
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:max-w-[46rem]">
+        <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-16 lg:max-w-[46rem]">
           <DevCard
             Icon={LayersIcon}
             title={`Use ${BRAND} with your stack`}
@@ -547,7 +547,7 @@ function HowItMoves() {
           </p>
         </div>
 
-        <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        <ol className="relative mt-14 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           <span
             className="absolute left-0 right-0 top-[1.1875rem] hidden h-px bg-[linear-gradient(90deg,#00c2a8,#1f5eff_50%,#7a3cff)] lg:block"
             aria-hidden="true"
@@ -593,7 +593,7 @@ function Network() {
         aria-hidden="true"
       />
       <div className="mk-container py-20 sm:py-28">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-10">
           <div>
             <p className="mk-eyebrow mk-eyebrow-dark inline-flex items-center gap-2">
               <LiveDot status={status} />
@@ -678,7 +678,7 @@ function LedgerTicker({ rows, now, status }) {
         </a>
       </div>
       {rows.length ? (
-        <ul className="grid">
+        <ul className="grid grid-cols-1">
           {rows.map((l, i) => (
             <li key={l.sequence} className={`mk-row-in rounded-lg ${i === 0 ? "bg-white/[0.05]" : ""}`}>
               <a
@@ -712,7 +712,7 @@ function LedgerTicker({ rows, now, status }) {
 function GetStarted() {
   return (
     <section className="mk-guides isolate py-20 sm:py-28" aria-labelledby="cta-title">
-      <div className="mk-container grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-16">
+      <div className="mk-container grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:gap-16">
         <div>
           <h2 id="cta-title" className="mk-h2 text-ink">
             Ready to get started?
@@ -736,7 +736,7 @@ function GetStarted() {
           </div>
         </div>
 
-        <div className="grid gap-8 sm:grid-cols-2 sm:gap-10">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10">
           <div id="pricing" className="scroll-mt-24 pl-4">
             <ShieldIcon className="h-8 w-8" />
             <h3 className="mk-rule mt-5 text-[1rem] font-semibold text-ink">Free on testnet</h3>

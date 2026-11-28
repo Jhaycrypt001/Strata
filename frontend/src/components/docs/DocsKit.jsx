@@ -155,7 +155,7 @@ export function Section({ id, title, level = 3, intro, code, children }) {
   const H = level === 2 ? "h2" : "h3";
   return (
     <section id={id} className={`scroll-mt-20 ${level === 2 ? "border-t border-line pt-12 first:border-t-0 first:pt-0" : "pt-12"}`}>
-      <div className="grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,500px)]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,500px)]">
         <div className="min-w-0 max-w-[640px]">
           <H className={level === 2 ? "text-[26px] font-semibold tracking-[-0.02em] text-ink" : "text-[19px] font-semibold tracking-[-0.01em] text-ink"}>
             <a href={`#${id}`} className="group">

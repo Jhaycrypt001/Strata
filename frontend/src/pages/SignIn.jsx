@@ -185,7 +185,7 @@ export default function SignIn() {
               </div>
             </div>
 
-            <ol className="mt-6 grid grid-cols-3 gap-3 px-1 text-[12.5px] leading-5 text-slate">
+            <ol className="mt-6 grid grid-cols-1 gap-3 px-1 text-[13.5px] leading-5 text-slate sm:grid-cols-3 sm:text-[12.5px]">
               {[
                 ["Connect", "Freighter shares your public address. Never your key."],
                 ["Sign", "You sign a SEP-10 challenge that's never submitted."],
@@ -227,7 +227,7 @@ function Strata() {
     { top: "58%", left: "72%", w: "40%", c: "linear-gradient(90deg,#1f5eff,#00c2a8)", o: 0.16 },
   ];
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 origin-top-left" style={{ transform: "skewY(-12deg)" }}>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden origin-top-left sm:block" style={{ transform: "skewY(-12deg)" }}>
       {bands.map((b, i) => (
         <div key={i} className="absolute" style={{ top: b.top, left: b.left, width: b.w, height: b.h ?? 40, background: b.c, opacity: b.o }} />
       ))}
