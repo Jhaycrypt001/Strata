@@ -1,0 +1,15 @@
+{
+  "name": "strata-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "e2e": "node --disable-warning=ExperimentalWarning scripts/e2e.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^12.3.0",
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,20 @@
+node_modules/
+dist/
+
+# runtime data: SQLite database and auto-generated server secrets
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+secrets.json
+
+.env
+.env.*
+!.env.example
+
+# scratch build files
+frontend/src/components/marketing/__build*
+
+.DS_Store
+Thumbs.db
+*.log
