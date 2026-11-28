@@ -5,11 +5,16 @@
   "type": "module",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/server.js",
-    "e2e": "node --disable-warning=ExperimentalWarning scripts/e2e.js"
+    "e2e": "node --disable-warning=ExperimentalWarning scripts/e2e.js",
+    "cf:dev": "npm run --prefix ../frontend build && wrangler dev",
+    "cf:deploy": "npm install --prefix ../frontend --include=dev && npm run --prefix ../frontend build && wrangler deploy"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^12.3.0",
     "cors": "^2.8.5",
     "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
   }
 }

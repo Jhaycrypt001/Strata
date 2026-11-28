@@ -1,0 +1,29 @@
+// Cloudflare deploy: the web app and the API on one Worker URL.
+// Build the web app first (npm run cf:deploy does both).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "strata",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Two Express dependencies that break on Workers, swapped for tiny shims.
+  "alias": {
+    "depd": "./src/cf-shims/depd.cjs",
+    "iconv-lite": "./src/cf-shims/iconv-lite.cjs"
+  },
+  "assets": {
+    "directory": "../frontend/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "STRATA", "class_name": "StrataApi" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StrataApi"] }],
+  "vars": {
+    // Checkout links and the SEP-10 home domain. Must match the deployed URL.
+    "PUBLIC_APP_URL": "https://strata.heyarka.workers.dev"
+  },
+  "observability": { "enabled": true }
+}

@@ -96,22 +96,30 @@ async function runSync(merchantId, s) {
   return { processed };
 }
 
+// Start a sync for every merchant that is due, at most `max` of them (a host
+// may cap outbound requests per tick); returns the runs it started. When
+// capped, merchants with open invoices go first, then the longest-waiting.
+export function pollerTick(max = Infinity) {
+  const now = Date.now();
+  const merchants = all(`
+    SELECT m.id,
+           EXISTS (SELECT 1 FROM invoices i WHERE i.merchant_id = m.id AND i.status IN ('PENDING','PARTIAL')) AS has_open
+    FROM merchants m`);
+  const due = merchants.filter((m) => {
+    const s = state.get(m.id);
+    const interval = m.has_open ? OPEN_MS : IDLE_MS;
+    return !(s && (s.running || now < s.backoffUntil || now - s.last < interval));
+  });
+  if (due.length > max) {
+    const last = (m) => state.get(m.id)?.last ?? 0;
+    due.sort((a, b) => b.has_open - a.has_open || last(a) - last(b));
+  }
+  return due.slice(0, max).map((m) => syncMerchant(m.id));
+}
+
 export function startPoller() {
-  const tick = () => {
-    const now = Date.now();
-    const merchants = all(`
-      SELECT m.id,
-             EXISTS (SELECT 1 FROM invoices i WHERE i.merchant_id = m.id AND i.status IN ('PENDING','PARTIAL')) AS has_open
-      FROM merchants m`);
-    for (const m of merchants) {
-      const s = state.get(m.id);
-      const interval = m.has_open ? OPEN_MS : IDLE_MS;
-      if (s && (s.running || now < s.backoffUntil || now - s.last < interval)) continue;
-      syncMerchant(m.id);
-    }
-  };
-  setInterval(tick, 1000).unref();
-  tick();
+  setInterval(pollerTick, 1000).unref();
+  pollerTick();
 }
 
 export function pollerHealth() {

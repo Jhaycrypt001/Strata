@@ -1,10 +1,10 @@
-// Every call to Stellar lives in this file. Horizon is read over plain fetch
-// (predictable JSON, joins included); transactions are built and submitted
-// with the SDK. Nothing here ever holds a secret key: Strata builds unsigned
+// Every call to Stellar lives in this file. Horizon is spoken to over plain
+// fetch (predictable JSON, joins included, and it runs unchanged on Node and on
+// Cloudflare Workers); transactions are built and signed-checked with the SDK. Nothing here ever holds a secret key: Strata builds unsigned
 // transactions and the payer's or merchant's own wallet signs them.
 
 import {
-  Horizon,
+  Account,
   TransactionBuilder,
   Operation,
   Asset,
@@ -13,8 +13,6 @@ import {
 } from "@stellar/stellar-sdk";
 import { HORIZON_URL, FRIENDBOT_URL, NETWORK_PASSPHRASE } from "./config.js";
 import { HttpError, bad, horizonToStroops, fromStroops, STROOPS } from "./util.js";
-
-export const horizon = new Horizon.Server(HORIZON_URL);
 
 // Max fee bid per operation. Stellar charges the going rate (100 stroops when
 // the network is not congested), not the bid, so a generous ceiling costs
@@ -122,7 +120,9 @@ export function assetFromString(asset) {
 }
 
 export async function buildTransaction({ source, operations, memo, maxTime }) {
-  const account = await horizon.loadAccount(source);
+  const acct = await getAccount(source);
+  if (!acct) throw bad("account_not_found", `Account ${source.slice(0, 4)}…${source.slice(-4)} does not exist on testnet yet`);
+  const account = new Account(source, acct.sequence);
   const builder = new TransactionBuilder(account, {
     fee: FEE_PER_OP,
     networkPassphrase: NETWORK_PASSPHRASE,
@@ -153,23 +153,34 @@ export function parseEnvelope(xdr) {
 
 // Submit and translate Horizon's result codes into something a person can act on.
 export async function submit(tx) {
+  let res;
+  let body = {};
   try {
-    const res = await horizon.submitTransaction(tx);
-    return { hash: res.hash, ledger: res.ledger };
+    res = await fetch(`${HORIZON_URL}/transactions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+      body: new URLSearchParams({ tx: tx.toEnvelope().toXDR("base64") }).toString(),
+      signal: AbortSignal.timeout(60000),
+    });
+    body = await res.json().catch(() => ({}));
   } catch (err) {
-    const extras = err?.response?.data?.extras;
-    const codes = extras?.result_codes;
-    if (codes) {
-      const opCodes = codes.operations ?? [];
-      throw new HttpError(422, "transaction_failed", explainResult(codes.transaction, opCodes), {
-        result_codes: codes,
-      });
-    }
-    if (err?.response?.status === 504) {
+    if (err?.name === "TimeoutError") {
       throw new HttpError(504, "submit_timeout", "Stellar did not confirm the transaction in time. It may still land — check the explorer before retrying.");
     }
     throw new HttpError(502, "horizon_unreachable", `Could not reach Stellar: ${err?.message ?? err}`);
   }
+  if (res.ok && body.successful !== false) return { hash: body.hash, ledger: body.ledger };
+  const codes = body?.extras?.result_codes;
+  if (codes) {
+    const opCodes = codes.operations ?? [];
+    throw new HttpError(422, "transaction_failed", explainResult(codes.transaction, opCodes), {
+      result_codes: codes,
+    });
+  }
+  if (res.status === 504) {
+    throw new HttpError(504, "submit_timeout", "Stellar did not confirm the transaction in time. It may still land — check the explorer before retrying.");
+  }
+  throw new HttpError(502, "horizon_unreachable", `Stellar answered ${res.status}: ${body?.title || body?.detail || "unknown error"}`);
 }
 
 function explainResult(txCode, opCodes) {

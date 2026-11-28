@@ -1,14 +1,16 @@
-import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import { DATA_DIR } from "./config.js";
+// One storage API for two runtimes. Under Node the driver is node:sqlite
+// (src/boot-node.js); on Cloudflare it is the Durable Object's built-in SQLite
+// (src/worker.js). Both are synchronous, so a function run inside tx() cannot
+// interleave with other JS on either.
 
-export const db = new DatabaseSync(process.env.DB_PATH || path.join(DATA_DIR, "strata.db"));
+let driver = null;
 
-db.exec(`
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
-PRAGMA busy_timeout = 5000;
+export function setDriver(d) {
+  driver = d;
+  cache.clear();
+}
 
+export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS merchants (
   id             TEXT PRIMARY KEY,
   address        TEXT NOT NULL UNIQUE,
@@ -140,12 +142,14 @@ CREATE TABLE IF NOT EXISTS used_challenges (
   hash       TEXT PRIMARY KEY,
   expires_at TEXT NOT NULL
 );
-`);
+`;
+
+// Statements of SCHEMA one at a time (no statement in it contains a ";").
+export const schemaStatements = () => SCHEMA.split(";").map((s) => s.trim()).filter(Boolean);
 
 // ---- transactions -----------------------------------------------------------
-// node:sqlite is synchronous, so a function run inside tx() cannot interleave
-// with other JS. Side effects that must only happen once the data is durable
-// (SSE pushes) are registered with afterCommit() and run after COMMIT.
+// Side effects that must only happen once the data is durable (SSE pushes) are
+// registered with afterCommit() and run after the transaction commits.
 
 let depth = 0;
 let pending = [];
@@ -153,27 +157,25 @@ let pending = [];
 export function tx(fn) {
   if (depth > 0) return fn();
   depth++;
-  db.exec("BEGIN IMMEDIATE");
+  let result;
   try {
-    const result = fn();
-    db.exec("COMMIT");
-    depth--;
-    const run = pending;
-    pending = [];
-    for (const f of run) {
-      try {
-        f();
-      } catch (err) {
-        console.error("afterCommit hook failed:", err);
-      }
-    }
-    return result;
+    result = driver.transaction(fn);
   } catch (err) {
-    db.exec("ROLLBACK");
     depth--;
     pending = [];
     throw err;
   }
+  depth--;
+  const run = pending;
+  pending = [];
+  for (const f of run) {
+    try {
+      f();
+    } catch (err) {
+      console.error("afterCommit hook failed:", err);
+    }
+  }
+  return result;
 }
 
 export function afterCommit(fn) {
@@ -185,7 +187,7 @@ const cache = new Map();
 export function q(sql) {
   let stmt = cache.get(sql);
   if (!stmt) {
-    stmt = db.prepare(sql);
+    stmt = driver.prepare(sql);
     cache.set(sql, stmt);
   }
   return stmt;

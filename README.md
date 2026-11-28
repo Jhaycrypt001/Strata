@@ -16,6 +16,8 @@ Invoices, payment links and hosted checkout that settle straight into the mercha
 ![React](https://img.shields.io/badge/react-19-61dafb)
 ![E2E](https://img.shields.io/badge/e2e-61%2F61%20on%20live%20testnet-00a86b)
 
+**Live:** [strata.heyarka.workers.dev](https://strata.heyarka.workers.dev) · Stellar testnet · sign in with [Freighter](https://www.freighter.app/) set to Testnet
+
 <img src="docs/media/hero.webp" alt="Strata landing page" width="100%" />
 
 </div>
@@ -42,6 +44,7 @@ Invoices, payment links and hosted checkout that settle straight into the mercha
 - [Webhooks](#webhooks)
 - [Repository layout](#repository-layout)
 - [Running locally](#running-locally)
+- [Deploy on Cloudflare](#deploy-on-cloudflare)
 - [Configuration](#configuration)
 - [Verified live](#verified-live)
 - [Engineering conventions](#engineering-conventions)
@@ -428,9 +431,13 @@ Events are the single source for three outputs: the invoice timeline in the dash
 strata/
 ├── backend/                         Strata API — Node 22, Express, node:sqlite
 │   ├── src/
-│   │   ├── server.js                routes: /v1 public, merchant, static app
-│   │   ├── config.js                env, network, limits, auto-generated secrets
-│   │   ├── db.js                    schema, synchronous tx(), afterCommit()
+│   │   ├── app.js                   routes: /v1 public + merchant (shared by both hosts)
+│   │   ├── server.js                Node entry: static app + background timers
+│   │   ├── boot-node.js             Node boot: node:sqlite file + secrets in data/
+│   │   ├── worker.js                Cloudflare entry: Worker + Durable Object + alarm
+│   │   ├── cf-shims/                two tiny Express-dependency shims for Workers
+│   │   ├── config.js                env, network, limits
+│   │   ├── db.js                    schema, driver-agnostic synchronous tx(), afterCommit()
 │   │   ├── stellar.js               the ONLY Stellar client: Horizon reads, tx builders
 │   │   ├── auth.js                  SEP-10 challenge/verify, HMAC session, API keys
 │   │   ├── poller.js                per-merchant Horizon cursor, backoff, sync
@@ -439,7 +446,8 @@ strata/
 │   │   ├── transfers.js             refunds, payouts, atomic splits, hash check
 │   │   ├── events.js                event log, SSE fan-out, signed webhook worker
 │   │   └── util.js                  ids, memo alphabet, BigInt stroop math
-│   └── scripts/e2e.js               end-to-end test against LIVE testnet
+│   ├── scripts/e2e.js               end-to-end test against LIVE testnet
+│   └── wrangler.jsonc               Cloudflare deploy config
 ├── frontend/                        React 19, Vite 6, Tailwind v4, react-router 7
 │   └── src/
 │       ├── pages/                   Landing, Docs, SignIn, Checkout, LinkPage
@@ -473,6 +481,25 @@ Then:
 3. Watch it turn **Paid** on the dashboard within seconds, then follow the transaction hash to [stellar.expert](https://stellar.expert/explorer/testnet).
 
 > `npm install --include=dev` matters if your machine sets `NODE_ENV=production`; Vite and Tailwind are dev dependencies.
+
+## Deploy on Cloudflare
+
+The whole product runs on one Cloudflare Worker URL, on the free plan:
+
+- **Workers Static Assets** serves the built web app.
+- Every `/v1` request goes to a single **SQLite-backed Durable Object** that runs the same Express app as `npm start`, on the object's own SQLite. One object means one writer, so the synchronous transactions keep their exact meaning.
+- The object's **alarm** drives the poller, invoice expiry and webhook retries: every 2 s while an invoice is open, every 20 s when idle, and right after any write.
+- Server secrets are generated on first boot into the object's own storage.
+
+```bash
+cd backend
+npm install --include=dev
+npx wrangler login
+# set PUBLIC_APP_URL in wrangler.jsonc to your workers.dev URL, then:
+npm run cf:deploy        # builds frontend/dist, then deploys Worker + assets
+```
+
+`npm run cf:dev` runs the same build locally on http://localhost:8787, and the e2e suite runs against it with `STRATA_API=http://localhost:8787/v1 npm run e2e`.
 
 ## Configuration
 
@@ -509,7 +536,7 @@ Cookies are marked `Secure` automatically when `PUBLIC_APP_URL` is `https://`.
 12. Dashboard reads
 13. Sign out
 
-Last run: **61 passed, 0 failed.**
+Last run: **61 passed, 0 failed** on both hosts (Node, and the Cloudflare build under `wrangler dev`). Against the deployed site the webhook checks need a listener the cloud can reach (the suite's is on `localhost`); every other check passes there too.
 
 ## Engineering conventions
 

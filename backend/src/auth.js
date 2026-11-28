@@ -11,8 +11,13 @@ import {
 } from "./util.js";
 import { isAddress, latestPagingToken } from "./stellar.js";
 
-const serverKeypair = Keypair.fromSecret(SECRETS.sep10Seed);
-export const SEP10_SERVER_ACCOUNT = serverKeypair.publicKey();
+// Read lazily: the secrets are injected by the runtime after modules load.
+let keypair = null;
+function serverKeypair() {
+  if (!keypair || keypair.secret() !== SECRETS.sep10Seed) keypair = Keypair.fromSecret(SECRETS.sep10Seed);
+  return keypair;
+}
+export const sep10ServerAccount = () => serverKeypair().publicKey();
 
 const SESSION_COOKIE = "strata_session";
 const SESSION_DAYS = 7;
@@ -21,17 +26,17 @@ const CHALLENGE_SECONDS = 300;
 export function buildChallenge(account) {
   if (!isAddress(account)) throw bad("invalid_address", "Not a valid Stellar address (G…)");
   const transaction = WebAuth.buildChallengeTx(
-    serverKeypair, account, HOME_DOMAIN, CHALLENGE_SECONDS, NETWORK_PASSPHRASE, HOME_DOMAIN,
+    serverKeypair(), account, HOME_DOMAIN, CHALLENGE_SECONDS, NETWORK_PASSPHRASE, HOME_DOMAIN,
   );
-  return { transaction, network_passphrase: NETWORK_PASSPHRASE, server_account: SEP10_SERVER_ACCOUNT };
+  return { transaction, network_passphrase: NETWORK_PASSPHRASE, server_account: sep10ServerAccount() };
 }
 
 export function verifyChallenge(signedXdr) {
   let parsed;
   try {
-    parsed = WebAuth.readChallengeTx(signedXdr, SEP10_SERVER_ACCOUNT, NETWORK_PASSPHRASE, HOME_DOMAIN, HOME_DOMAIN);
+    parsed = WebAuth.readChallengeTx(signedXdr, sep10ServerAccount(), NETWORK_PASSPHRASE, HOME_DOMAIN, HOME_DOMAIN);
     WebAuth.verifyChallengeTxSigners(
-      signedXdr, SEP10_SERVER_ACCOUNT, NETWORK_PASSPHRASE, [parsed.clientAccountID], HOME_DOMAIN, HOME_DOMAIN,
+      signedXdr, sep10ServerAccount(), NETWORK_PASSPHRASE, [parsed.clientAccountID], HOME_DOMAIN, HOME_DOMAIN,
     );
   } catch (err) {
     throw new HttpError(401, "invalid_challenge", `Sign-in challenge rejected: ${err.message}`);

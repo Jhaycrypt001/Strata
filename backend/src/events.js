@@ -127,29 +127,32 @@ async function deliver(delivery) {
 
 const inFlight = new Set();
 
+// Deliver every webhook that is due; resolves when this batch is done.
+export async function webhookTick() {
+  const due = all(
+    `SELECT * FROM webhook_deliveries
+     WHERE status IN ('pending', 'retrying') AND next_attempt_at <= ?
+     ORDER BY next_attempt_at LIMIT 20`,
+    nowIso(),
+  );
+  await Promise.all(
+    due
+      .filter((d) => !inFlight.has(d.id))
+      .map(async (d) => {
+        inFlight.add(d.id);
+        try {
+          await deliver(d);
+        } catch (err) {
+          console.error("webhook delivery crashed:", err);
+        } finally {
+          inFlight.delete(d.id);
+        }
+      }),
+  );
+}
+
 export function startWebhookWorker() {
-  setInterval(async () => {
-    const due = all(
-      `SELECT * FROM webhook_deliveries
-       WHERE status IN ('pending', 'retrying') AND next_attempt_at <= ?
-       ORDER BY next_attempt_at LIMIT 20`,
-      nowIso(),
-    );
-    await Promise.all(
-      due
-        .filter((d) => !inFlight.has(d.id))
-        .map(async (d) => {
-          inFlight.add(d.id);
-          try {
-            await deliver(d);
-          } catch (err) {
-            console.error("webhook delivery crashed:", err);
-          } finally {
-            inFlight.delete(d.id);
-          }
-        }),
-    );
-  }, 2000).unref();
+  setInterval(webhookTick, 2000).unref();
 }
 
 export function retryDelivery(merchantId, deliveryId) {
