@@ -32,11 +32,16 @@ export function randomString(length) {
 export const newId = (prefix, length = 14) => `${prefix}_${randomString(length)}`;
 
 // Memo codes are typed by hand on some wallets, so the alphabet drops the
-// characters people confuse (0/O, 1/I/L). 32 symbols, so % 32 has no bias.
+// characters people confuse (0/O, 1/I/L), leaving 31 symbols.
 const MEMO_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export function memoCode() {
   let s = "";
-  for (const byte of crypto.randomBytes(8)) s += MEMO_ALPHABET[byte % MEMO_ALPHABET.length];
+  while (s.length < 8) {
+    for (const byte of crypto.randomBytes(16)) {
+      // 248 = 31 * 8: reject the tail so every symbol is equally likely.
+      if (byte < 248 && s.length < 8) s += MEMO_ALPHABET[byte % 31];
+    }
+  }
   return `ST-${s}`;
 }
 
