@@ -25,7 +25,7 @@ export async function hasFreighter() {
 
 export async function connectWallet() {
   if (!(await hasFreighter())) {
-    throw new WalletError("not_installed", "Freighter isn't installed in this browser.");
+    throw new WalletError("not_installed", "Freighter wasn't detected in this browser. Make sure the Freighter extension is installed and enabled, then refresh this page.");
   }
   const r = await requestAccess();
   if (r.error || !r.address) throw new WalletError("denied", r.error ? msg(r.error) : "Freighter did not share an address.");

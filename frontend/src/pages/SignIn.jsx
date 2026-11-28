@@ -125,8 +125,9 @@ export default function SignIn() {
                     <a className="btn btn-primary w-full py-2.5" href={FREIGHTER_URL} target="_blank" rel="noreferrer">
                       Install Freighter <span className="arrow">→</span>
                     </a>
-                    <button className="btn btn-outline w-full py-2.5" onClick={() => location.reload()}>
-                      I've installed it
+                    <button className="btn btn-outline w-full py-2.5" onClick={connect} disabled={busy === "connect"}>
+                      {busy === "connect" ? <Spinner /> : null}
+                      {busy === "connect" ? "Waiting for Freighter…" : "I already have Freighter, connect"}
                     </button>
                   </div>
                 )}
