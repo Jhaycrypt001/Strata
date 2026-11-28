@@ -12,9 +12,12 @@ export function Badge({ meta, className = "" }) {
   );
 }
 
-export function Spinner({ className = "h-4 w-4" }) {
+export function Spinner({ className = "" }) {
+  // Always sized: an unsized SVG stretches to fill its container (className="mx-auto" alone
+  // used to drop the default and paint a giant arc over the page while it loaded).
+  const sized = /(^|\s)(h|size)-/.test(className) ? className : `h-4 w-4 ${className}`;
   return (
-    <svg className={`animate-spin ${className}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className={`animate-spin ${sized}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".2" strokeWidth="3" />
       <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
